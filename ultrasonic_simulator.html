@@ -1,1 +1,302 @@
 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>초음파 거리 측정 시뮬레이터</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px 16px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  color: #163b68;
+  font-size: 28px;
+}
+
+header p {
+  color: #64748b;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+h2 {
+  font-size: 19px;
+  color: #163b68;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 17px 0 8px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+.unit {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.diagram {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 20px 8px;
+  background: #eff6ff;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.sensor, .obstacle {
+  font-weight: bold;
+  min-width: 65px;
+}
+
+.wave {
+  color: #2563eb;
+  font-size: 23px;
+  letter-spacing: 2px;
+}
+
+.result {
+  background: #eff6ff;
+  border-radius: 12px;
+  padding: 17px;
+  margin-top: 14px;
+}
+
+.result p {
+  margin: 7px 0;
+  color: #475569;
+}
+
+.value {
+  color: #1d4ed8;
+  font-size: 29px;
+  font-weight: bold;
+  margin: 7px 0;
+}
+
+.formula {
+  text-align: center;
+  font-size: 19px;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+
+footer {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  margin: 25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>초음파 거리 측정 시뮬레이터</h1>
+  <p>초음파의 반사 원리를 이용한 거리 및 오차 분석</p>
+</header>
+
+<div class="card">
+  <h2>① 측정 원리</h2>
+
+  <div class="diagram">
+    <div class="sensor">📡<br>센서</div>
+    <div class="wave">〰️ → ← 〰️</div>
+    <div class="obstacle">▥<br>장애물</div>
+  </div>
+
+  <div class="formula">
+    <b>거리 = (속력 × 왕복 시간) ÷ 2</b>
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 측정 조건 설정</h2>
+
+  <label for="time">초음파 왕복 시간</label>
+  <input id="time" type="number"
+         value="10" min="0" step="0.1">
+  <div class="unit">단위: ms (밀리초)</div>
+
+  <label for="temperature">공기 온도</label>
+  <input id="temperature" type="number"
+         value="25" step="0.1">
+  <div class="unit">단위: ℃</div>
+
+  <label for="error">시간 측정 오차</label>
+  <input id="error" type="number"
+         value="1" min="0" step="0.1">
+  <div class="unit">단위: ms (밀리초)</div>
+
+  <button onclick="calculate()">
+    거리 계산하기
+  </button>
+</div>
+
+<div class="card">
+  <h2>③ 계산 결과</h2>
+
+  <div class="result">
+    <p>공기 중 소리의 속력</p>
+    <div class="value" id="speed">346.0 m/s</div>
+  </div>
+
+  <div class="result">
+    <p>장애물까지의 거리</p>
+    <div class="value" id="distance">1.730 m</div>
+  </div>
+
+  <div class="result">
+    <p>예상 거리 측정 오차</p>
+    <div class="value" id="distanceError">±0.173 m</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>④ 적용된 물리 공식</h2>
+
+  <div class="formula">
+    v = 331 + 0.6T
+    <br>
+    d = vt / 2
+    <br>
+    Δd = vΔt / 2
+  </div>
+
+  <p style="color:#64748b; font-size:13px;">
+    온도에 따른 소리의 속력과 왕복 시간을
+    이용하여 거리를 계산하고,
+    시간 측정 오차가 거리 오차에 미치는
+    영향을 분석한다.
+  </p>
+</div>
+
+<footer>
+  초음파 거리 측정 원리 심화 탐구
+</footer>
+
+</div>
+
+<script>
+function calculate() {
+
+  // 입력값 가져오기
+  const time = Number(
+    document.getElementById("time").value
+  );
+
+  const temperature = Number(
+    document.getElementById("temperature").value
+  );
+
+  const error = Number(
+    document.getElementById("error").value
+  );
+
+  // 입력값 검사
+  if (
+    document.getElementById("time").value.trim() === "" ||
+    document.getElementById("temperature").value.trim() === "" ||
+    document.getElementById("error").value.trim() === "" ||
+    !Number.isFinite(time) ||
+    !Number.isFinite(temperature) ||
+    !Number.isFinite(error) ||
+    time < 0 ||
+    error < 0 ||
+    temperature <= -273.15
+  ) {
+    alert("올바른 숫자를 입력해 주세요.");
+    return;
+  }
+
+  // 밀리초를 초로 변환
+  const t = time / 1000;
+  const dt = error / 1000;
+
+  // 공기 중 소리의 속력
+  const v = 331 + 0.6 * temperature;
+
+  // 장애물까지의 거리
+  const d = v * t / 2;
+
+  // 거리 측정 오차
+  const deltaD = v * dt / 2;
+
+  // 화면에 결과 표시
+  document.getElementById("speed").innerText =
+    v.toFixed(1) + " m/s";
+
+  document.getElementById("distance").innerText =
+    d.toFixed(3) + " m";
+
+  document.getElementById("distanceError").innerText =
+    "±" + deltaD.toFixed(3) + " m";
+}
+
+// 처음 실행할 때도 계산
+calculate();
+</script>
+
+</body>
+</html>
